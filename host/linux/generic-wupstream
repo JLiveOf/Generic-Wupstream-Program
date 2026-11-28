@@ -31,6 +31,7 @@ from evdev import InputDevice, ecodes
 from evdev.uinput import UInputError
 from wup_audio import PadAudio
 from wup_gamepad import Gamepad, PadInput, X11Pointer
+from wup_motion import MotionGamepad
 from wup_ui import CSS, PadView, translate
 
 PORTAL = "org.freedesktop.portal.Desktop"
@@ -375,6 +376,8 @@ class Window(Gtk.Window):
         self.xbox = Gtk.CheckButton(active=self.xbox_positions)
         self.xbox.connect("toggled", self.change_xbox_positions)
         self.place(self.xbox, 26, 708, 255, 34)
+        self.motion = Gtk.CheckButton()
+        self.place(self.motion, 286, 708, 136, 34)
         self.tray_button = Gtk.Button()
         self.tray_button.connect("clicked", self.minimize_to_tray)
         self.place(self.tray_button, 286, 753, 134, 34)
@@ -540,7 +543,8 @@ class Window(Gtk.Window):
                                 (self.vibrate, "Probar vibración"), (self.homebrew, "Instalar Homebrew Menu"),
                                 (self.test_pad, "Probar mando virtual"),
                                 (self.report, "Reportar un problema en GitHub"),
-                                (self.tray_button, "A la bandeja")):
+                                (self.tray_button, "A la bandeja"),
+                                (self.motion, "Giro en Steam")):
             widget.set_label(self.tr(caption))
         if self.tray is not None:
             self.tray_show.set_label(self.tr("Mostrar ventana"))
@@ -584,7 +588,7 @@ class Window(Gtk.Window):
 
     def update_controls(self, *_):
         idle = not self.pending and self.worker is None
-        for control in (self.address, self.video, self.language, self.audio, self.microphone):
+        for control in (self.address, self.video, self.language, self.audio, self.microphone, self.motion):
             control.set_sensitive(idle)
         for control in (self.virtual_mic, self.record):
             control.set_sensitive(idle and self.microphone.get_active())
@@ -696,7 +700,8 @@ class Window(Gtk.Window):
             mic = self.microphone.get_active()
             audio_options = (self.audio.get_active(), mic,
                              mic and self.virtual_mic.get_active(), self.recording_path if mic else None)
-            self.worker = threading.Thread(target=self.stream, args=(address, bitrate, audio_options, pointer))
+            self.worker = threading.Thread(
+                target=self.stream, args=(address, bitrate, audio_options, pointer, self.motion.get_active()))
             self.worker.start()
             self.button.set_label(self.tr("Desconectar"))
         except (OSError, ValueError, RuntimeError, GLib.Error, KeyError, IndexError) as error:
@@ -766,23 +771,13 @@ class Window(Gtk.Window):
         except cairo.Error as error:
             errors.append(error)
 
-    def stream(self, address, bitrate, audio_options, pointer):
+    def stream(self, address, bitrate, audio_options, pointer, motion):
         pad = controller = video = None
         audio = PadAudio(host_environment(), self.tr)
         video_errors = []
         result = self.tr("Desconectado")
-        stage = "mando virtual"
+        stage = "motor nativo"
         try:
-            try:
-                controller = Gamepad(self.xbox_positions)
-                self.logs.append("Mando virtual creado")
-                device = controller.device.device
-                GLib.idle_add(self.set_gamepad_path, device.path if device else None)
-            except (OSError, UInputError) as error:
-                self.logs.append("Mando virtual no disponible")
-                if not self.pipeline:
-                    raise RuntimeError(self.tr("No se pudo crear el mando virtual en /dev/uinput. Comprueba el acceso desde tu sesión de Linux.")) from error
-            stage = "motor nativo"
             lib = native_library()
             stage = "conexión al receptor oficial"
             expired = CANCEL(lambda _: int(self.cancel.is_set()))
@@ -793,6 +788,23 @@ class Window(Gtk.Window):
                     self.logs.append("El receptor oficial no respondió o no se pudo inicializar el motor.")
                 return
             self.logs.append("Conexión establecida")
+            stage = "mando virtual"
+            try:
+                if motion:
+                    controller = MotionGamepad(self.xbox_positions)
+                    path = controller.event_path()
+                else:
+                    controller = Gamepad(self.xbox_positions)
+                    device = controller.device.device
+                    path = device.path if device else None
+                self.logs.append("Mando virtual DualSense creado" if motion else "Mando virtual creado")
+                GLib.idle_add(self.set_gamepad_path, path)
+            except (OSError, UInputError) as error:
+                self.logs.append(f"Mando virtual no disponible: {error}")
+                if motion:
+                    raise RuntimeError(self.tr("No se pudo iniciar el mando con giro. Comprueba el acceso a /dev/uhid y reinicia Linux si acabas de instalar la app.")) from error
+                if not self.pipeline:
+                    raise RuntimeError(self.tr("No se pudo crear el mando virtual en /dev/uinput. Comprueba el acceso desde tu sesión de Linux.")) from error
             if not controller:
                 connected = self.tr("Conectado · Vídeo (sin mando virtual)")
             else:

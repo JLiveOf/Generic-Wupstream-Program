@@ -1,11 +1,31 @@
 import os
 import select
+import struct
 import unittest
 from contextlib import closing
 from unittest.mock import patch
 
 from evdev import InputDevice, ecodes as e
 from wup_gamepad import Gamepad, PadInput
+from wup_motion import MotionGamepad, motion_report
+
+
+class MotionTest(unittest.TestCase):
+    def test_dualsense_motion_report(self):
+        sample = PadInput(buttons=0x4000 | 0x80, lx=1100)
+        sample.gyro[:] = (256, 512, 768)
+        sample.accel[:] = (200, -400, -8192)
+        report = motion_report(sample, True, 3, 42)
+        self.assertEqual(len(report), 64)
+        self.assertEqual(tuple(report[:10]), (1, 255, 128, 128, 128, 255, 0, 3, 0x28, 4))
+        self.assertEqual(struct.unpack_from("<6hI", report, 16), (3, 1, -2, 200, -400, 8192, 42))
+        self.assertEqual(motion_report(sample, False, 3, 42)[8], 0x48)
+
+    @unittest.skipUnless(os.access("/dev/uhid", os.W_OK), "kernel uhid unavailable")
+    def test_kernel_dualsense_starts(self):
+        with closing(MotionGamepad(True)) as controller:
+            controller.report(PadInput(buttons=0x4000))
+            controller.rumble(0)
 
 
 class MappingTest(unittest.TestCase):
@@ -13,7 +33,7 @@ class MappingTest(unittest.TestCase):
     def test_xbox_abxy_positions(self, uinput):
         controller = Gamepad(xbox_positions=True)
         for mask, code in ((0x4000, e.BTN_SOUTH), (0x8000, e.BTN_EAST),
-                           (0x1000, e.BTN_NORTH), (0x2000, e.BTN_WEST)):
+                           (0x1000, e.BTN_WEST), (0x2000, e.BTN_NORTH)):
             with self.subTest(button=mask):
                 uinput.return_value.write.reset_mock()
                 controller.report(PadInput(buttons=mask))

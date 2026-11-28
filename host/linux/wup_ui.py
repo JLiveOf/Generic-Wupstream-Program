@@ -50,6 +50,8 @@ ENGLISH = {
     "Reportar un problema en GitHub": "Report an issue on GitHub",
     "A la bandeja": "Minimize to tray",
     "Mostrar ventana": "Show window",
+    "Giro en Steam": "Steam gyro",
+    "No se pudo iniciar el mando con giro. Comprueba el acceso a /dev/uhid y reinicia Linux si acabas de instalar la app.": "Could not start the motion controller. Check access to /dev/uhid and reboot Linux if you just installed the app.",
     "ABXY por posición Xbox": "Xbox ABXY positions",
     "Revisa el diagnóstico antes de abrir el issue": "Review the diagnostics before opening the issue",
     "Cancelar": "Cancel", "Abrir GitHub": "Open GitHub",

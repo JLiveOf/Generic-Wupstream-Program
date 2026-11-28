@@ -31,6 +31,8 @@ en la aplicación que quieras usar.
 
 Al conectar aparece **Generic Wupstream Gamepad**, un mando virtual Linux con botones, cruceta, gatillos y dos sticks. En Steam, abre **Configuración → Mando** para comprobar los botones. Activa **ABXY por posición Xbox** para que las posiciones coincidan con un mando Xbox, o desactívalo para seguir las letras del GamePad.
 
+Para usar el giroscopio, marca **Giro en Steam** antes de conectar. Steam Input verá un DualSense virtual y podrás activar **Giroscopio como ratón** en el esquema del juego. Si solo usas el AppImage, instala la regla actualizada de esta guía para habilitar también `/dev/uhid` y reinicia.
+
 Desmarca **Enviar pantalla** para mostrar una imagen de **Modo mando** sin
 compartir el escritorio. El mando virtual, el audio y el micrófono se pueden usar
 en ese modo.
@@ -73,7 +75,7 @@ ejecuta lo siguiente desde la carpeta donde la guardaste:
 
 ```sh
 sudo install -m 644 70-generic-wupstream-uinput.rules /etc/udev/rules.d/
-printf 'uinput\n' | sudo tee /etc/modules-load.d/generic-wupstream.conf
+printf 'uinput\nuhid\n' | sudo tee /etc/modules-load.d/generic-wupstream.conf
 ```
 
 Reinicia y ejecuta la app como usuario normal. Puedes comprobar el permiso con

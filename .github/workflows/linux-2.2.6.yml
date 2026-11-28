@@ -24,7 +24,7 @@ jobs:
           git -C build/linux/x264 apply "$PWD/host/x264-drh-mode.patch"
           (cd build/linux/x264 && ./configure --host=x86_64-linux-gnu --enable-static --enable-pic --disable-cli --disable-opencl --bit-depth=8 && make -j4 libx264.a)
           "$zig" cc -target x86_64-linux-gnu.2.28 -O2 -Wall -Werror -fPIC -shared -Ibuild/linux/x264 host/wupstream.c build/linux/x264/libx264.a -lm -pthread -o build/linux/libwupstream.so
-          python3 -m py_compile host/linux/generic-wupstream host/linux/build-deb.py
+          python3 -m py_compile host/linux/generic-wupstream host/linux/build-deb.py host/linux/wup_motion.py host/linux/wup_dualsense/*.py
           python3 host/linux/build-deb.py build/linux/generic-wupstream_2.2.6+experimental.1_amd64.deb build/linux/libwupstream.so
           dpkg-deb --info build/linux/generic-wupstream_2.2.6+experimental.1_amd64.deb
       - name: Verify dpkg unpack on a clean root
@@ -33,6 +33,7 @@ jobs:
           sudo dpkg --root="$root" --unpack build/linux/generic-wupstream_2.2.6+experimental.1_amd64.deb
           test -x "$root/usr/bin/generic-wupstream"
           test -f "$root/usr/lib/generic-wupstream/wup_gamepad.py"
+          test -f "$root/usr/lib/generic-wupstream/wup_dualsense/uhid.py"
           test -f "$root/usr/lib/generic-wupstream/libwupstream.so"
       - name: Install the package and verify that the launcher opens a window
         run: |
@@ -49,6 +50,8 @@ jobs:
       - name: Verify virtual gamepad
         run: |
           sudo modprobe uinput || true
+          sudo modprobe uhid || true
+          sudo modprobe hid_playstation || true
           sudo /usr/bin/python3 host/linux/test_gamepad.py
 
       - uses: actions/upload-artifact@v4

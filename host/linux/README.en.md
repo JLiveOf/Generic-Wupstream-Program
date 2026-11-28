@@ -27,6 +27,8 @@ GamePad Microphone** as the input in your audio application.
 
 When you connect, **Generic Wupstream Gamepad** appears as a Linux virtual controller with buttons, D-pad, triggers and both sticks. Test it in **Steam → Settings → Controller**. Enable **ABXY por posición Xbox** to match Xbox button positions or clear it to match the printed GamePad labels.
 
+For motion controls, select **Steam gyro** before connecting. Steam Input sees a virtual DualSense. Enable **Gyro to Mouse** in the game’s controller layout. If you only use the AppImage, install the updated rule below to grant access to `/dev/uhid` and reboot.
+
 Clear **Send screen** to show a **Game Controller Mode** image without sharing the desktop. Controller input, audio, and microphone remain available in this mode.
 
 Use **Español / English** in the top-right corner to switch languages. **Live controls** shows buttons, sticks, and battery status. Leave the IP field blank to discover the GamePad if its UDP announcements reach the PC.
@@ -57,7 +59,7 @@ and run the following from the directory where you saved it:
 
 ```sh
 sudo install -m 644 70-generic-wupstream-uinput.rules /etc/udev/rules.d/
-printf 'uinput\n' | sudo tee /etc/modules-load.d/generic-wupstream.conf
+printf 'uinput\nuhid\n' | sudo tee /etc/modules-load.d/generic-wupstream.conf
 ```
 
 Reboot and run the app as your normal user. Check access with

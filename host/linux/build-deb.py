@@ -40,6 +40,9 @@ def build(output, engine):
     data = [
         ("usr/bin/generic-wupstream", (HERE / "generic-wupstream").read_bytes().replace(b"\r\n", b"\n"), 0o755),
         ("usr/lib/generic-wupstream/wup_gamepad.py", (HERE / "wup_gamepad.py").read_bytes(), 0o644),
+        ("usr/lib/generic-wupstream/wup_motion.py", (HERE / "wup_motion.py").read_bytes(), 0o644),
+        *[(f"usr/lib/generic-wupstream/wup_dualsense/{name}", (HERE / "wup_dualsense" / name).read_bytes(), 0o644)
+          for name in ("__init__.py", "ds_data.py", "dualsense.py", "uhid.py", "LICENSE")],
         ("usr/lib/generic-wupstream/wup_audio.py", (HERE / "wup_audio.py").read_bytes(), 0o644),
         ("usr/lib/generic-wupstream/wup_ui.py", (HERE / "wup_ui.py").read_bytes(), 0o644),
         ("usr/lib/udev/rules.d/70-generic-wupstream-uinput.rules",

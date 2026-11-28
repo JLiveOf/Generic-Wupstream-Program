@@ -1,1 +1,2 @@
 SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess"
+SUBSYSTEM=="misc", KERNEL=="uhid", TAG+="uaccess"
