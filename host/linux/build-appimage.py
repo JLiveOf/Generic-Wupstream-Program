@@ -57,7 +57,8 @@ def bundle(package, appimagetool, output):
     # Typelibs load GTK/GStreamer libraries with dlopen, which ldd cannot infer
     # from the Python executable alone.
     for name in ("libgtk-3.so.0", "libgdk-3.so.0", "libgstvideo-1.0.so.0",
-                 "libgstreamer-1.0.so.0", "libgdk_pixbuf-2.0.so.0", "libXtst.so.6"):
+                 "libgstreamer-1.0.so.0", "libgdk_pixbuf-2.0.so.0", "libXtst.so.6",
+                 "libayatana-appindicator3.so.1"):
         copy(LIB / name)
     inspected = set()
     while True:

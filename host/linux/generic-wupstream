@@ -38,7 +38,7 @@ PORTAL_PATH = "/org/freedesktop/portal/desktop"
 SCREENCAST = "org.freedesktop.portal.ScreenCast"
 REMOTE_DESKTOP = "org.freedesktop.portal.RemoteDesktop"
 ISSUES = "https://github.com/JLiveOf/Generic-Wupstream-Program/issues/new"
-VERSION = "2.2.5+experimental.1"
+VERSION = "2.2.6+experimental.1"
 
 
 class ScreenCast:
@@ -285,7 +285,9 @@ class Window(Gtk.Window):
         self.vibration_until = 0
         self.brightness_level = -1
         self.recording_path = None
-        self.xbox_positions = False
+        self.xbox_positions = True
+        self.tray = None
+        self.tray_watcher = None
         self.gamepad_path = None
         self.logs = deque([f"Versión: {VERSION}"], maxlen=24)
         self.closing = self.pending = False
@@ -370,9 +372,12 @@ class Window(Gtk.Window):
         self.place(self.battery, 457, 468, 221, 29)
         self.preview = PadView(self.tr)
         self.place(self.preview, 26, 503, 652, 196)
-        self.xbox = Gtk.CheckButton(active=False)
+        self.xbox = Gtk.CheckButton(active=self.xbox_positions)
         self.xbox.connect("toggled", self.change_xbox_positions)
         self.place(self.xbox, 26, 708, 255, 34)
+        self.tray_button = Gtk.Button()
+        self.tray_button.connect("clicked", self.minimize_to_tray)
+        self.place(self.tray_button, 286, 753, 134, 34)
         self.homebrew = Gtk.Button()
         self.homebrew.connect("clicked", lambda *_: open_issue_url("https://github.com/ravensclawx/wup-homebrew#get-it"))
         self.place(self.homebrew, 427, 708, 251, 34)
@@ -387,7 +392,59 @@ class Window(Gtk.Window):
         self.apply_language()
         self.update_controls()
         self.connect("delete-event", self.on_close)
-        self.connect("destroy", lambda *_: Gtk.main_quit())
+        self.connect("destroy", self.on_destroy)
+
+    def minimize_to_tray(self, *_):
+        if self.pending:
+            return
+        if self.tray is None:
+            try:
+                gi.require_version("AyatanaAppIndicator3", "0.1")
+                from gi.repository import AyatanaAppIndicator3 as Indicator
+
+                watcher = Gio.DBusProxy.new_for_bus_sync(
+                    Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START, None,
+                    "org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher",
+                    "org.kde.StatusNotifierWatcher", None)
+                host = watcher.get_cached_property("IsStatusNotifierHostRegistered")
+                if watcher.get_name_owner() and host is not None and host.get_boolean():
+                    self.tray = Indicator.Indicator.new(
+                        "generic-wupstream", "generic-wupstream", Indicator.IndicatorCategory.APPLICATION_STATUS)
+                    icon_dir = os.path.join(os.environ.get("APPDIR", "/"), "usr/share/icons/hicolor/256x256/apps")
+                    self.tray.set_icon_theme_path(icon_dir)
+                    self.tray_menu = Gtk.Menu()
+                    self.tray_show = Gtk.MenuItem(label=self.tr("Mostrar ventana"))
+                    self.tray_show.connect("activate", self.restore_from_tray)
+                    self.tray_menu.append(self.tray_show)
+                    self.tray_menu.show_all()
+                    self.tray.set_menu(self.tray_menu)
+                    self.tray.set_status(Indicator.IndicatorStatus.ACTIVE)
+                    watcher.connect("g-properties-changed", self.check_tray_host)
+                    watcher.connect("notify::g-name-owner", self.check_tray_host)
+                    self.tray_watcher = watcher
+            except (ImportError, ValueError, GLib.Error):
+                pass
+        if self.tray is not None:
+            host = self.tray_watcher.get_cached_property("IsStatusNotifierHostRegistered")
+            if self.tray_watcher.get_name_owner() and host is not None and host.get_boolean():
+                self.hide()
+                return
+        self.iconify()
+
+    def check_tray_host(self, watcher, *_):
+        host = watcher.get_cached_property("IsStatusNotifierHostRegistered")
+        if not watcher.get_name_owner() or host is None or not host.get_boolean():
+            if not self.get_visible():
+                self.restore_from_tray()
+
+    def restore_from_tray(self, *_):
+        self.show()
+        self.present()
+
+    def on_destroy(self, *_):
+        self.tray = None
+        self.tray_watcher = None
+        Gtk.main_quit()
 
     def tr(self, message, **values):
         return translate(message, self.english, **values)
@@ -482,8 +539,11 @@ class Window(Gtk.Window):
                                 (self.record, "Quitar grabación WAV" if self.recording_path else "Grabar WAV…"),
                                 (self.vibrate, "Probar vibración"), (self.homebrew, "Instalar Homebrew Menu"),
                                 (self.test_pad, "Probar mando virtual"),
-                                (self.report, "Reportar un problema en GitHub")):
+                                (self.report, "Reportar un problema en GitHub"),
+                                (self.tray_button, "A la bandeja")):
             widget.set_label(self.tr(caption))
+        if self.tray is not None:
+            self.tray_show.set_label(self.tr("Mostrar ventana"))
         for combo, options in ((self.backend, ("Automática", "X11", "Wayland (PipeWire)")),
                                (self.monitor, ("Elegir en el portal" if self.wayland_session() else "Escritorio completo", *(
                                    monitor.get_model() or f"{self.tr('Monitor')} {index}"

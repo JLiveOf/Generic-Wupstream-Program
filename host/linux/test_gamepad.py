@@ -10,6 +10,17 @@ from wup_gamepad import Gamepad, PadInput
 
 class MappingTest(unittest.TestCase):
     @patch("wup_gamepad.UInput")
+    def test_xbox_abxy_positions(self, uinput):
+        controller = Gamepad(xbox_positions=True)
+        for mask, code in ((0x4000, e.BTN_SOUTH), (0x8000, e.BTN_EAST),
+                           (0x1000, e.BTN_NORTH), (0x2000, e.BTN_WEST)):
+            with self.subTest(button=mask):
+                uinput.return_value.write.reset_mock()
+                controller.report(PadInput(buttons=mask))
+                uinput.return_value.write.assert_called_once_with(e.EV_KEY, code, 1)
+                controller.report(PadInput())
+
+    @patch("wup_gamepad.UInput")
     def test_mapping_and_neutral(self, uinput):
         controller = Gamepad(xbox_positions=True)
         device = uinput.return_value

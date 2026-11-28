@@ -48,6 +48,8 @@ ENGLISH = {
     "Batería · {level} %": "Battery · {level}%", " · Cargando": " · Charging",
     "Izquierdo": "Left stick", "Derecho": "Right stick",
     "Reportar un problema en GitHub": "Report an issue on GitHub",
+    "A la bandeja": "Minimize to tray",
+    "Mostrar ventana": "Show window",
     "ABXY por posición Xbox": "Xbox ABXY positions",
     "Revisa el diagnóstico antes de abrir el issue": "Review the diagnostics before opening the issue",
     "Cancelar": "Cancel", "Abrir GitHub": "Open GitHub",

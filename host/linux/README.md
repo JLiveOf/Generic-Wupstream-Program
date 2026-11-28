@@ -16,7 +16,7 @@
 
 ## Instalación con el `.deb`
 
-Instala el paquete x86-64 con `sudo apt install ./generic-wupstream_2.2.5+experimental.1_amd64.deb`.
+Instala el paquete x86-64 con `sudo apt install ./generic-wupstream_2.2.6+experimental.1_amd64.deb`.
 Reinicia Linux tras la instalación para activar el módulo y la regla de acceso a `/dev/uinput` para la sesión local activa.
 Abre **Generic Wupstream Program** desde el lanzador o ejecuta `generic-wupstream`.
 
@@ -51,15 +51,15 @@ Wayland. Activa **Permitir la interacción remota** en el selector cuando aparez
 Para probar el AppImage en un Linux x86-64 con glibc 2.31 o posterior:
 
 ```sh
-chmod +x Generic-Wupstream-Program-v2.2.5-x86_64.AppImage
-./Generic-Wupstream-Program-v2.2.5-x86_64.AppImage
+chmod +x Generic-Wupstream-Program-v2.2.6-x86_64.AppImage
+./Generic-Wupstream-Program-v2.2.6-x86_64.AppImage
 ```
 
 ### Qué es FUSE
 
 FUSE (*Filesystem in Userspace*) permite que un programa de Linux monte un
 sistema de archivos. Un AppImage convencional lo usa para leer su contenido
-comprimido directamente. El AppImage de la versión 2.2.5 se descomprime
+comprimido directamente. El AppImage de la versión 2.2.6 se descomprime
 automáticamente en un directorio temporal al abrirlo. Puedes iniciarlo con
 doble clic después de darle permiso de ejecución, sin instalar FUSE ni añadir
 opciones al comando. [Documentación oficial de AppImage sobre FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
