@@ -1,5 +1,32 @@
 # Generic Wupstream Program
 
+# Aviso oficial: Fin del desarrollo de Generic Wupstream Program
+
+**1 de diciembre de 2026**
+
+Lamento anunciar que el desarrollo de **Generic Wupstream Program** ha sido oficialmente descontinuado.
+
+El motivo principal de esta decisión es la finalización del desarrollo de **WUP Stream** por parte de su creador original, ravensclawx. Dado que Generic Wupstream Program depende directamente de este proyecto para establecer la comunicación entre el Wii U GamePad y el ordenador, la discontinuación del software original limita considerablemente las posibilidades de continuar mejorando y ampliando sus funcionalidades.
+
+Como consecuencia de esta decisión:
+
+- No se desarrollarán nuevas versiones ni funcionalidades.
+- Se dará por finalizado el mantenimiento activo del programa.
+- No se garantizará la compatibilidad con futuras actualizaciones de los sistemas operativos.
+- El proyecto permanecerá disponible como referencia para la comunidad, sin garantías de funcionamiento ni soporte técnico.
+
+Generic Wupstream Program nació con el objetivo de dar una segunda vida al Wii U GamePad, aprovechando sus capacidades como dispositivo de transmisión multimedia y controlador para PC.
+
+Quiero agradecer especialmente a ravensclawx por su trabajo en WUP Stream, sin el cual este proyecto no habría sido posible, así como a todas las personas que han utilizado, probado y apoyado el programa durante su desarrollo.
+
+Aunque este proyecto llega a su fin, espero que el trabajo realizado pueda servir de inspiración para futuros proyectos dentro de la comunidad homebrew de Wii U.
+
+**Gracias por haber formado parte de este proyecto.**
+
+— JLiveOf
+
+
+
 [English guide](README.en.md)
 
 Conecta un Wii U GamePad WUP-010 a Windows por la red local. Envía la pantalla y el audio del PC al GamePad y usa sus controles como un mando Xbox 360 virtual.
