@@ -1,5 +1,30 @@
 # Generic Wupstream Program
 
+# Official Announcement: End of Development for Generic Wupstream Program
+
+**December 1, 2026**
+
+I regret to announce that the development of **Generic Wupstream Program** has officially been discontinued.
+
+The primary reason behind this decision is the discontinuation of **WUP Stream** by its original creator, ravensclawx. As Generic Wupstream Program relies directly on this project to establish communication between the Wii U GamePad and the PC, the discontinuation of the original software significantly limits the possibilities for further improvements and feature development.
+
+As a result of this decision:
+
+- No new versions or features will be developed.
+- Active maintenance of the software will cease.
+- Compatibility with future operating system updates will not be guaranteed.
+- The project will remain available as a reference for the community, without any guarantee of functionality or technical support.
+
+Generic Wupstream Program was created with the goal of giving the Wii U GamePad a second life by taking advantage of its capabilities as a multimedia streaming device and PC controller.
+
+I would like to express my sincere gratitude to ravensclawx for his work on WUP Stream, without which this project would not have been possible, as well as to everyone who used, tested, and supported the software throughout its development.
+
+Although this project has come to an end, I hope that the work accomplished will serve as inspiration for future projects within the Wii U homebrew community.
+
+**Thank you for being part of this journey.**
+
+— JLiveOf
+
 [Guía en español](README.md)
 
 Connect a Wii U GamePad WUP-010 to a Windows PC over your local network. Stream your PC display and sound to the GamePad and use its controls as a virtual Xbox 360 controller.
